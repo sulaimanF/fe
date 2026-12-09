@@ -1,19 +1,20 @@
 "use client";
 
-import OtpInput from "@/components/form/input/InputOtp";
-import Button from "@/components/ui/button/Button";
 import Image from "next/image";
-import api from "@/lib/axios";
 import axios from "axios";
-import Alert from "@/components/ui/Alert/Alert";
+import api from "@/lib/axios";
 import React, { useEffect, useState } from "react";
+import OtpInput from "@/components/ui/InputOtp";
 import { useDispatch, useSelector  } from "react-redux";
-import { setAuthData, setOtpData } from "@/store/slices/authSlice";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Card, CardContent } from "@/components/ui/card";
+import { setAuthData, setOtpData } from "@/store/slices/authSlice";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { otpSchema, OtpFormData } from "@/validations/otpSchema";
-import type { RootState } from "@/store/store";
+import { RootState } from "@/store/store";
 
 export default function OtpForm() {
   const router = useRouter();
@@ -54,7 +55,6 @@ export default function OtpForm() {
         ((Number(otpExpiredAt) * 1000) - Date.now()) / 1000
       )
     );
-
     setOtpTimer(diff);
   }, [otpExpiredAt]);
 
@@ -68,26 +68,21 @@ export default function OtpForm() {
           ((Number(otpExpiredAt) * 1000) - Date.now()) / 1000
         )
       );
-
       setOtpTimer(diff);
     }, 1000);
-
     return () => clearInterval(interval);
   }, [otpExpiredAt]);
 
   useEffect(() => {
     if (resendTimer <= 0) return;
-
     const interval = setInterval(() => {
       setResendTimer((prev) => prev - 1);
     }, 1000);
-
     return () => clearInterval(interval);
   }, [resendTimer]);
 
   const minutes = Math.floor(otpTimer / 60);
   const seconds = otpTimer % 60;
-
   const {
     setValue,
     trigger,
@@ -180,138 +175,147 @@ export default function OtpForm() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-blue-600 px-4">
-      
-      <div className="w-full max-w-[560px] rounded-[30px] bg-[#ececec] px-10 py-12 shadow-lg">
-        
-        {/* Logo */}
-        <div className="mb-8 flex justify-center">
-          <Image
-            src="/images/btn.svg"
-            alt="BTN Logo"
-            width={120}
-            height={60}
-            priority
-          />
-        </div>
-        <div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleVerifyOtp();
-            }}
-          >
-            {/* Description */}
-            <div className="mb-6 text-center">
-              <p className="text-[20px] leading-8 text-gray-500">
-                Kode OTP telah dikirimkan ke
-              </p>
-
-              <p className="text-[20px] font-semibold text-gray-700">
-                {user?.email}
-              </p>
-
-              <p className="text-[20px] leading-8 text-gray-500">
-                mohon masukan kode
-              </p>
-
-              <p className="text-[20px] leading-8 text-gray-500">
-                yang diterima pada kolom di bawah.
-              </p>
-            </div>
-            {successMessage && (
-              <div className="mb-5">
-                <Alert
-                  variant="success"
-                  title="Berhasil"
-                  message={successMessage}
-                />
-              </div>
-            )}
-
-            {errorMessage && (
-              <div className="mb-5">
-                <Alert
-                  variant="error"
-                  title="Verifikasi Gagal"
-                  message={errorMessage}
-                />
-              </div>
-            )}
-            {/* OTP Input */}
-            <div className="mb-5">
-              <OtpInput
-                value={otp}
-                onChange={(value) => {
-                  setOtp(value);
-                  const otpCode = value.join("");
-                  // hanya validasi kalau user sudah pernah klik verify
-                  if (errors.otp) {
-                    setValue("otp", otpCode, {
-                      shouldValidate: true,
-                    });
-                  }
-
-                  setErrorMessage("");
-                  setSuccessMessage("");
-                }}
-                disabled={otpTimer <= 0}
-              />
-
-              {errors.otp && (
-                <p className="mt-2 text-center text-sm text-red-500">
-                  {errors.otp.message}
+      <Card className="w-full max-w-[560px] rounded-[30px] bg-[#ececec] border-0 shadow-xl">
+        <CardContent className="px-10 py-12">
+          {/* Logo */}
+          <div className="mb-8 flex justify-center">
+            <Image
+              src="/images/logo-biru.svg"
+              alt="BTN Logo"
+              width={120}
+              height={60}
+              priority
+            />
+          </div>
+          <div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleVerifyOtp();
+              }}
+            >
+              {/* Description */}
+              <div className="mb-6 text-center">
+                <p className="text-[20px] leading-8 text-gray-500">
+                  Kode OTP telah dikirimkan ke
                 </p>
+
+                <p className="text-[20px] font-semibold text-gray-700">
+                  {user?.email}
+                </p>
+
+                <p className="text-[20px] leading-8 text-gray-500">
+                  mohon masukan kode
+                </p>
+
+                <p className="text-[20px] leading-8 text-gray-500">
+                  yang diterima pada kolom di bawah.
+                </p>
+              </div>
+              {/* Alert Success */}
+              {successMessage && (
+                <div className="mb-5">
+                  <Alert>
+                    <AlertTitle>Berhasil</AlertTitle>
+                    <AlertDescription>
+                      {successMessage}
+                    </AlertDescription>
+                  </Alert>
+                </div>
               )}
-            </div>
+              {/* Alert Success */}
+              {/* Alert Error */}
+              {errorMessage && (
+                <div className="mb-5">
+                  <Alert variant="destructive">
+                    <AlertTitle>
+                      Verifikasi Gagal
+                    </AlertTitle>
+                    <AlertDescription>
+                      {errorMessage}
+                    </AlertDescription>
+                  </Alert>
+                </div>
+              )}
+              {/* Alert Error */}
 
-            {/* Timer */}
-            <div className="mb-6 text-center">
-              <p className="text-[18px] text-gray-500">
-                Kode OTP akan kadaluwarsa dalam
-              </p>
+              {/* OTP Input */}
+              <div className="mb-5">
+                <OtpInput
+                  value={otp}
+                  onChange={(value) => {
+                    setOtp(value);
+                    const otpCode = value.join("");
+                    // hanya validasi kalau user sudah pernah klik verify
+                    if (errors.otp) {
+                      setValue("otp", otpCode, {
+                        shouldValidate: true,
+                      });
+                    }
+                    setErrorMessage("");
+                    setSuccessMessage("");
+                  }}
+                  disabled={otpTimer <= 0}
+                />
 
-              <p className="text-[22px] font-bold text-gray-700">
-                {minutes} menit {seconds < 10 ? `0${seconds}` : seconds} detik
-              </p>
-            </div>  
+                {errors.otp && (
+                  <p className="mt-2 text-center text-sm text-red-500">
+                    {errors.otp.message}
+                  </p>
+                )}
+              </div>
+              {/* OTP Input */}
 
-            {/* Button */}
-            <div className="mb-5">
-            
-              <Button
-                type="submit"
-                className="h-[55px] w-full rounded-2xl text-lg font-bold"
-                size="sm"
-                disabled={otpTimer <= 0 || loading}
-              >
-                {loading
-                  ? "VERIFYING..."
-                  : otpTimer <= 0
-                  ? "OTP EXPIRED"
-                  : "VERIFIKASI OTP"
-                }
-              </Button>
-            </div>
-
-            {/* Resend */}
-            <div className="text-center">
-              {resendTimer > 0 ? (
+              {/* Timer */}
+              <div className="mb-6 text-center">
                 <p className="text-[18px] text-gray-500">
-                  Tunggu {resendTimer} detik untuk mengirim ulang OTP
+                  Kode OTP akan kadaluwarsa dalam
                 </p>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleResendOtp}
-                  className="text-[20px] font-semibold text-blue-600 hover:underline"
+
+                <p className="text-[22px] font-bold text-gray-700">
+                  {minutes} menit {seconds < 10 ? `0${seconds}` : seconds} detik
+                </p>
+              </div>  
+              {/* Timer */}
+
+              {/* Button Submit OTP */}
+              <div className="mb-5">
+                <Button
+                  type="submit"
+                  disabled={otpTimer <= 0 || loading}
+                  className="h-[55px] w-full rounded-2xl bg-[#0D5EF4] text-lg font-bold text-whitehover:bg-[#0B4ED0]"
                 >
-                  Kirim Ulang OTP
-                </button>
-              )}
-            </div>
-          </form>
-        </div>  
-      </div>
+                  {loading
+                    ? "VERIFYING..."
+                    : otpTimer <= 0
+                    ? "OTP EXPIRED"
+                    : "VERIFIKASI OTP"
+                  }
+                </Button>
+              </div>
+              {/* Button Submit OTP */}
+
+              {/* Button Resend OTP */}
+              <div className="text-center">
+                {resendTimer > 0 ? (
+                  <p className="text-[18px] text-gray-500">
+                    Tunggu {resendTimer} detik untuk mengirim ulang OTP
+                  </p>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleResendOtp}
+                    className="text-[20px] font-semibold text-blue-600 hover:underline"
+                  >
+                    Kirim Ulang OTP
+                  </button>
+                )}
+              </div>
+              {/* Button Resend OTP */}
+            </form>
+          </div>  
+        </CardContent>
+      </Card>
     </div>
   );
 }

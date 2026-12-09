@@ -2,7 +2,7 @@
 
 import { DataTable } from "@/components/tables/DataTables";
 import { columns } from "@/components/tables/columns/auditTrailColumns";
-
+import { Button } from "@/components/ui/button";
 import { auditData } from "./data";
 
 export default function AuditTrailPage() {
@@ -13,9 +13,9 @@ export default function AuditTrailPage() {
           Audit Trail
         </h1>
 
-        <button className="rounded-lg bg-blue-600 px-4 py-2 text-white">
+        <Button className="bg-[#0D5EF4] hover:bg-[#0B4FD1]">
           Download Data
-        </button>
+        </Button>
       </div>
 
       <DataTable
@@ -23,5 +23,6 @@ export default function AuditTrailPage() {
         data={auditData}
       />
     </div>
+    
   );
 }

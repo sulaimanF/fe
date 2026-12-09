@@ -1,17 +1,18 @@
 "use client";
 
-import Input from "@/components/form/input/InputField";
-import Label from "@/components/form/Label";
-import Button from "@/components/ui/button/Button";
-import Alert from "@/components/ui/Alert/Alert";
 import Image from "next/image";
-import api from "@/lib/axios";
 import axios from "axios";
+import api from "@/lib/axios";
 import React, { useState } from "react";
 import { useDispatch } from "react-redux";
-import { setOtpData } from "@/store/slices/authSlice";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Card, CardContent } from "@/components/ui/card";
+import { setOtpData } from "@/store/slices/authSlice";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, LoginFormData } from "@/validations/loginSchema";
 
@@ -82,100 +83,108 @@ export default function Login() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-blue-600 px-4">
-      <div className="w-full max-w-[450px] rounded-[30px] bg-[#ececec] px-10 py-12 shadow-lg">
-        <div>
-          <div className="mb-10 flex justify-center">
-            <Image
-              width={231}
-              height={48}
-              src="/images/btn.svg"
-              alt="Logo"
-              priority
-            />
-          </div>
+    <div className="flex min-h-screen items-center justify-center bg-[#0D5EF4] px-4">
+      <Card className="w-full max-w-[450px] rounded-3xl shadow-xl border-0">
+        <CardContent className="p-10">
           <div>
-            <form
-              onSubmit={handleSubmit(handleLogin)}
-            >
-              <div className="space-y-6">
-
-                {successMessage && (
-                  <Alert
-                    variant="success"
-                    title="Login Berhasil"
-                    message={successMessage}
-                  />
-                )}
-
-                {errorMessage && (
-                  <Alert
-                    variant="error"
-                    title="Login Gagal"
-                    message={errorMessage}
-                  />
-                )}
-
-                {/* Username/userAD */}
-                <div>
-                  <Label>
-                    Username <span className="text-error-500">*</span>
-                  </Label>
-                  <Input
-                    {...register("userAD")}
-                    placeholder="Username"
-                    disabled={loading}
-                  />
-                  {/* Message error */}
-                  {errors.userAD && (
-                    <p className="text-sm text-red-500">
-                      {errors.userAD.message}
-                    </p>
+            {/* Logo */}
+            <div className="mb-15 flex justify-center">
+              <Image
+                width={100}
+                height={48}
+                src="/images/logo-biru.svg"
+                alt="Logo"
+                priority
+              />
+            </div>
+            {/* Logo */}
+            <div>
+              <form
+                onSubmit={handleSubmit(handleLogin)}
+              >
+                <div className="space-y-6">
+                  {/* ALert */}
+                  {successMessage && (
+                    <Alert>
+                      <AlertTitle>Login Berhasil</AlertTitle>
+                      <AlertDescription>
+                        {successMessage}
+                      </AlertDescription>
+                    </Alert>
                   )}
-                  {/* Message error */}
-                </div>
-                {/* Username/userAD */}
-                
-                {/* Password */}
-                <div>
-                  <Label>
-                    Password <span className="text-error-500">*</span>
-                  </Label>
-                  <div className="relative">
+
+                  {errorMessage && (
+                    <Alert variant="destructive">
+                      <AlertTitle>Login Gagal</AlertTitle>
+                      <AlertDescription>
+                        {errorMessage}
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                  {/* Alert */}
+                  
+                  {/* Username/userAD */}
+                  <div className="space-y-2">
+                    <Label htmlFor="userAD">
+                      Username <span className="text-red-500">*</span>
+                    </Label>
                     <Input
-                      type={showPassword ? "text" : "password"}
-                      {...register("password")}
-                      placeholder="Password"
+                      id="userAD"
+                      {...register("userAD")}
+                      placeholder="Masukkan username"
                       disabled={loading}
                     />
                     {/* Message error */}
-                    {errors.password && (
+                    {errors.userAD && (
                       <p className="text-sm text-red-500">
-                        {errors.password.message}
+                        {errors.userAD.message}
                       </p>
                     )}
                     {/* Message error */}
                   </div>
-                </div>
-                {/* Passowrd */}
+                  {/* Username/userAD */}
+                  
+                  {/* Password */}
+                  <div className="space-y-2">
+                    <Label htmlFor="password">
+                      Password <span className="text-red-500">*</span>
+                    </Label>
+                    <div className="relative">
+                      <Input
+                        id="password"
+                        type={showPassword ? "text" : "password"}
+                        {...register("password")}
+                        placeholder="Masukkan password"
+                        disabled={loading}
+                      />
+                    </div>
+                    {/* Message error */}
+                      {errors.password && (
+                        <p className="text-sm text-red-500">
+                          {errors.password.message}
+                        </p>
+                      )}
+                      {/* Message error */}
+                  </div>
+                  {/* Passowrd */}
 
-                {/* Button */}
-                <div>
-                  <Button
-                    className="w-full"
-                    size="sm"
-                    type="submit"
-                    disabled={loading}
-                  >
-                    {loading ? "Loading..." : "Login"}
-                  </Button>
+                  {/* Button */}
+                  <div>
+                    <Button
+                      className="w-full bg-[#0D5EF4] hover:bg-[#0B4ED0] text-white"
+                      type="submit"
+                      disabled={loading}
+                    >
+                      {loading ? "Loading..." : "Login"}
+                    </Button>
+                  </div>
+                  {/* Button */}
                 </div>
-                {/* Button */}
-              </div>
-            </form>
+              </form>
+            </div>
           </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
